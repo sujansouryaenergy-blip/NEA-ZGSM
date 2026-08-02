@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#145aa0" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>NEA ZGSM Login</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<style>
+  :root {
+    --brand: #145aa0;
+    --brand-dark: #0f1419;
+    --accent: #ffcd3c;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--brand-dark);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .screen {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    color: #fff;
+  }
+  .logo {
+    width: 88px;
+    height: 88px;
+    margin-bottom: 20px;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.35));
+  }
+  h1 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 6px;
+  }
+  p.sub {
+    font-size: 14px;
+    color: #b7c3d0;
+    margin: 0 0 28px;
+  }
+  .spinner {
+    width: 34px;
+    height: 34px;
+    border: 3px solid rgba(255,255,255,0.2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 20px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #1a1a1a;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 14px 28px;
+    border-radius: 999px;
+    border: none;
+    text-decoration: none;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .hint {
+    margin-top: 16px;
+    font-size: 12px;
+    color: #7c8a99;
+    max-width: 280px;
+    line-height: 1.5;
+  }
+  .fallback { display: none; }
+</style>
+</head>
+<body>
+  <div class="screen" id="screen">
+    <img class="logo" src="icons/icon-512.png" alt="NEA" />
+    <div class="spinner" id="spinner"></div>
+    <h1>NEA ZGSM Portal</h1>
+    <p class="sub">Opening login page…</p>
+
+    <div class="fallback" id="fallback">
+      <a class="btn" id="openBtn" href="http://zgsm.nea.org.np:81/#/login">Open Login Portal</a>
+      <p class="hint">
+        Tap the button above to go to the NEA ZGSM login page.
+        If your phone shows a security warning, it's because this site
+        uses an unencrypted (http) connection — that warning comes from
+        NEA's server, not this app.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const TARGET_URL = "http://zgsm.nea.org.np:81/#/login";
+    const spinner = document.getElementById('spinner');
+    const fallback = document.getElementById('fallback');
+    const sub = document.querySelector('.sub');
+
+    // Register service worker for installability / offline app shell.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+
+    // Briefly show the branded splash, then navigate to the real portal.
+    // Full navigation (not an iframe) avoids X-Frame-Options / mixed-content
+    // issues some servers impose on embedding.
+    setTimeout(() => {
+      window.location.href = TARGET_URL;
+
+      // If navigation is somehow blocked (e.g. offline), reveal the
+      // manual button instead of leaving the user on a stuck spinner.
+      setTimeout(() => {
+        spinner.style.display = 'none';
+        sub.textContent = "Couldn't open automatically";
+        fallback.style.display = 'block';
+      }, 2500);
+    }, 700);
+  </script>
+</body>
+</html>
